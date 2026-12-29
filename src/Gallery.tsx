@@ -132,23 +132,60 @@ export function Gallery() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [goTo, ensurePlaying]);
 
-  // 进页面即自动播放；浏览器只允许静音自动播放时，先静音起播、首次交互立即开声
+  // 进页面即自动播放：多次重试 + 静音起播后自动开声 + 微信 JSBridge 解锁，不等用户点击
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     audio.volume = 0.72;
-    const tryMuted = () => {
-      const a = audioRef.current;
-      if (!a || !a.paused) return;
-      a.muted = true;
-      a.play().then(() => { setPlaying(true); startedRef.current = true; }).catch(() => setMusicBlocked(true));
+    let live = true;
+    const timers: number[] = [];
+
+    const startUnmuted = () => {
+      if (!live || stoppedRef.current || !audio.paused) return;
+      audio.muted = false;
+      audio.volume = 0.72;
+      audio.play()
+        .then(() => { setPlaying(true); setMusicBlocked(false); startedRef.current = true; })
+        .catch(() => undefined);
     };
-    audio.play()
-      .then(() => { setPlaying(true); startedRef.current = true; })
-      .catch(tryMuted);
-    audio.addEventListener("canplay", tryMuted, { once: true });
-    const timer = window.setTimeout(tryMuted, 900);
-    return () => window.clearTimeout(timer);
+
+    const startMutedThenUnmute = () => {
+      if (!live || stoppedRef.current || !audio.paused) return;
+      audio.muted = true;
+      audio.play()
+        .then(() => {
+          startedRef.current = true;
+          setPlaying(true);
+          // 先静音起播，再自动开声（安卓 Chrome / 部分内置浏览器可行）
+          timers.push(window.setTimeout(() => { audio.muted = false; }, 200));
+        })
+        .catch(() => setMusicBlocked(true));
+    };
+
+    startUnmuted();
+    [120, 400, 900, 1600].forEach(ms => timers.push(window.setTimeout(startUnmuted, ms)));
+    timers.push(window.setTimeout(() => { if (audio.paused) startMutedThenUnmute(); }, 350));
+
+    audio.addEventListener("canplay", startUnmuted);
+    audio.addEventListener("canplaythrough", startUnmuted);
+
+    // 微信内置浏览器：用 WeixinJSBridge 解锁“带声自动播放”
+    type Bridge = { invoke: (n: string, a: object, cb: () => void) => void };
+    const unlock = () => {
+      const w = (window as unknown as { WeixinJSBridge?: Bridge }).WeixinJSBridge;
+      if (!w) return;
+      w.invoke("getNetworkType", {}, () => { stoppedRef.current = false; startUnmuted(); });
+    };
+    unlock();
+    document.addEventListener("WeixinJSBridgeReady", unlock, { once: true });
+
+    return () => {
+      live = false;
+      timers.forEach(clearTimeout);
+      audio.removeEventListener("canplay", startUnmuted);
+      audio.removeEventListener("canplaythrough", startUnmuted);
+      document.removeEventListener("WeixinJSBridgeReady", unlock);
+    };
   }, []);
 
   // 切屏（切到别的 App / 锁屏 / 换标签页 / 离开页面）立刻停音乐，回来不自动续播
