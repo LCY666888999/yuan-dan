@@ -375,3 +375,26 @@ button{font:inherit}
 .nav-buttons button::before{inset:5px;border:1.5px solid rgba(255,255,255,.55);
   background:radial-gradient(circle at 38% 30%,rgba(255,255,255,.34),rgba(255,255,255,.10) 60%);
   box-shadow:inset 0 1px 2px rgba(255,255,255,.6),0 4px 10px rgba(0,0,0,.28)}
+
+
+/* ===== 哑光磨砂液态玻璃：去掉镜面反光（顶部亮边、水膜、斜向光泽带、球面高光） ===== */
+.nav-glass{
+  background:linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.075) 55%,rgba(255,255,255,.10));
+  -webkit-backdrop-filter:blur(20px) saturate(112%);
+  backdrop-filter:blur(20px) saturate(112%);
+  border:1px solid rgba(255,255,255,.17);
+  box-shadow:0 10px 26px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.09);
+}
+/* 原来两层高光（水膜 ::before、斜向光泽 ::after）全部关掉 */
+.nav-glass::before,.nav-glass::after{content:none;background:none;opacity:0}
+.nav-page{color:#f6efe2;text-shadow:0 1px 2px rgba(0,0,0,.32)}
+.nav-page i{color:#dcc9a8}
+.nav-sep{background:rgba(255,255,255,.15)}
+.nav-progress{background:rgba(255,255,255,.13);box-shadow:inset 0 1px 2px rgba(0,0,0,.16)}
+.nav-progress-fill{background:linear-gradient(90deg,#f0e0c4,#dcb982);box-shadow:none}
+.nav-progress-knob{background:#f4e8d2;box-shadow:none}
+.nav-remain{color:#eee1c9;text-shadow:0 1px 2px rgba(0,0,0,.32)}
+.nav-buttons button{color:#f0e3cd}
+.nav-buttons button::before{inset:6px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.09);box-shadow:none}
+.nav-buttons button:active:not(:disabled)::before{background:rgba(255,255,255,.18)}
