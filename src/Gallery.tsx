@@ -306,13 +306,21 @@ export function Gallery() {
       </div>
 
       <footer className="rail">
-        <span className="page-count">{String(page + 1).padStart(2, "0")} / {totalPages}</span>
-        <div className="progress-track" aria-hidden="true">
-          <span style={{ height: `${((page + 1) / totalPages) * 100}%` }} />
-        </div>
-        <span className="page-remaining">{page === totalPages - 1 ? "已抵达终点" : `距尾 ${totalPages - page - 1} 页`}</span>
         <nav aria-label="画廊翻页">
           <button aria-label="上一页" disabled={page === 0} onClick={previous}>↑</button>
+        </nav>
+        <span className="rail-stack">
+          <span className="page-count">{String(page + 1).padStart(2, "0")}<i>/20</i></span>
+          <span className="progress-track" aria-hidden="true">
+            <span style={{ height: `${((page + 1) / totalPages) * 100}%` }} />
+          </span>
+          <span className="page-remaining">
+            {page === totalPages - 1
+              ? <em>已抵达终点</em>
+              : <><small>距尾</small><b>{totalPages - page - 1}</b><small>页</small></>}
+          </span>
+        </span>
+        <nav aria-label="画廊翻页">
           <button aria-label="下一页" disabled={page === totalPages - 1} onClick={next}>↓</button>
         </nav>
       </footer>

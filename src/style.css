@@ -186,9 +186,9 @@ button{font:inherit}
 .program-page{background:radial-gradient(120% 78% at 50% 45%,#a02720 0%,#7a1a18 42%,#5a1216 68%,#3d0c10 100%)}
 
 /* 封面：整幅等比例显示，绝不裁切 */
-.cover-page{padding:9.5cqw 5cqw 3cqw 10.5cqw}
+.cover-page{padding:7.5cqw 0 1.5cqw 0}
 .cover-poster-button{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
-.cover-poster{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center}
+.cover-poster{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;display:block}
 .cover-tip{padding-top:1.2cqw}
 
 /* 结尾页：整体收一档，避免贴边与遮挡 */
@@ -228,3 +228,31 @@ button{font:inherit}
 .rail nav button:hover:not(:disabled){border-color:#e3ad79;background:linear-gradient(180deg,#5a1c1ecc,#2a0a0ccc)}
 .rail nav button:active:not(:disabled){transform:scale(.92)}
 .rail nav button:disabled{opacity:.28;cursor:not-allowed;box-shadow:none}
+
+
+/* ============ 左侧翻页模块 v3：不旋转数字、整体更实、排版居中成列 ============ */
+.rail{left:1.8cqw;top:50%;transform:translateY(-50%);z-index:8;
+  display:flex;flex-direction:column;align-items:center;gap:1.2cqw;
+  padding:1.6cqw 1.4cqw;border-radius:99px;
+  background:linear-gradient(180deg,#260e11f2,#17070af5);
+  border:1px solid #a37c4be6;
+  box-shadow:0 10px 28px #000a,inset 0 0 14px #e3ad790f;
+  backdrop-filter:blur(4px)}
+.rail-stack{display:flex;flex-direction:column;align-items:center;gap:1.4cqw}
+.rail .page-count{writing-mode:horizontal-tb;font:600 3cqw/1 "Georgia",serif;color:#fdf1d6;
+  letter-spacing:.02em;text-align:center;text-shadow:0 1px 5px #000d}
+.rail .page-count i{display:block;font-style:normal;font-size:2cqw;color:#c8a870;margin-top:.4cqw}
+.rail .progress-track{width:3px;height:13cqw;background:#ffffff2b;border-radius:99px;position:relative}
+.rail .progress-track span{position:absolute;left:-.5px;bottom:0;width:4px;border-radius:99px;
+  background:linear-gradient(180deg,#fff6e0,#e9bb79);box-shadow:0 0 8px #f0cd8ad9}
+.rail .page-remaining{writing-mode:horizontal-tb;display:flex;flex-direction:column;align-items:center;
+  gap:.2cqw;color:#fdf1d6;line-height:1.15;text-align:center}
+.rail .page-remaining small{font-size:1.9cqw;color:#c8a870;letter-spacing:.06em}
+.rail .page-remaining b{font:600 3.4cqw/1 "Georgia",serif;color:#fdf1d6}
+.rail .page-remaining em{font-style:normal;font-size:1.9cqw;color:#f0d3a0;writing-mode:vertical-rl;letter-spacing:.14em}
+.rail nav{display:flex;flex-direction:column}
+.rail nav button{width:6.4cqw;height:6.4cqw;min-width:26px;min-height:26px;border-radius:50%;
+  border:1px solid #b98f57a6;background:#3b1418f2;color:#f7e2b5;font-size:2.7cqw;line-height:1;
+  display:grid;place-items:center;padding:0;box-shadow:0 3px 10px #000a}
+.rail nav button:active:not(:disabled){transform:scale(.93)}
+.rail nav button:disabled{opacity:.3}
