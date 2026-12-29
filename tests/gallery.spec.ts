@@ -65,13 +65,14 @@ test("滚轮下滑能推进页码（垂直滚动生效）", async ({ page }) => 
   await expect(page.locator(".page-count")).not.toHaveText("01 / 20", { timeout: 5000 });
 });
 
-// 18 张节目艺术图交付前跳过；图片就位后去掉 .skip 即可验收
-test.skip("节目页的视觉图片真实加载（18 张全部就位后应通过）", async ({ page }) => {
+test("18 张节目艺术图真实加载、无破图", async ({ page }) => {
   await page.goto("/");
   const arts = page.locator("img.art-image");
   await expect(arts).toHaveCount(18);
   for (let i = 0; i < 18; i++) {
-    const natural = await arts.nth(i).evaluate((el: HTMLImageElement) => el.naturalWidth);
-    expect(natural).toBeGreaterThan(0);
+    await arts.nth(i).scrollIntoViewIfNeeded();
+    await expect
+      .poll(async () => arts.nth(i).evaluate((el: HTMLImageElement) => el.naturalWidth), { timeout: 8000 })
+      .toBeGreaterThan(0);
   }
 });

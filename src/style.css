@@ -72,8 +72,8 @@ button{font:inherit}
 .unit-label{font-size:2.2cqw;letter-spacing:.42em;color:var(--gold-dim)}
 .program-unit{font-size:3.6cqw;letter-spacing:.08em;margin:1cqw 0 0;color:#f6ead2}
 .program-caption{font:2.1cqw Arial,sans-serif;letter-spacing:.2em;color:#9c7a53;margin:2.2cqw 0 0}
-.art-image{flex:1 1 auto;width:100%;min-height:0;object-fit:contain;background:#12161b;
-  border:1px solid #4a3f2a;border-radius:6px;box-shadow:0 18px 50px #000a}
+.art-image{flex:1 1 auto;width:100%;min-height:0;object-fit:contain;object-position:center;
+  background:#12161b;border:1px solid #7d5b31;border-radius:4px;box-shadow:0 18px 50px #000a}
 .art-placeholder{flex:1 1 auto;min-height:0;position:relative;overflow:hidden;
   background:linear-gradient(145deg,#3d0d12,#6b1a1a 48%,#8e3323);border:1px solid #7d5b31;border-radius:6px;box-shadow:0 18px 50px #000a}
 .art-placeholder:before{content:"";position:absolute;width:65%;height:90%;left:18%;top:5%;background:var(--gold);
