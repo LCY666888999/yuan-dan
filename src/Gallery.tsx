@@ -175,10 +175,11 @@ export function Gallery() {
   useEffect(() => {
     const start = () => {
       const audio = audioRef.current;
-      if (audio && audio.muted) { audio.muted = false; setPlaying(true); return; }
+      if (!audio) return;
+      if (audio.muted) { audio.muted = false; if (audio.paused) audio.play().catch(() => undefined); setPlaying(true); return; }
       if (!startedRef.current) ensurePlaying();
     };
-    const events: (keyof WindowEventMap)[] = ["pointerdown", "keydown", "touchstart"];
+    const events: (keyof WindowEventMap)[] = ["pointerdown", "keydown", "touchstart", "touchend", "click", "scroll"];
     events.forEach(name => window.addEventListener(name, start, { passive: true }));
     const wx = (window as unknown as { WeixinJSBridge?: { invoke: (n: string, a: object, cb: () => void) => void } }).WeixinJSBridge;
     if (wx) wx.invoke("getNetworkType", {}, () => ensurePlaying());
