@@ -130,14 +130,18 @@ export function Gallery() {
     const audio = audioRef.current;
     if (!audio) return;
     audio.volume = 0.72;
+    const tryMuted = () => {
+      const a = audioRef.current;
+      if (!a || !a.paused) return;
+      a.muted = true;
+      a.play().then(() => { setPlaying(true); startedRef.current = true; }).catch(() => setMusicBlocked(true));
+    };
     audio.play()
       .then(() => { setPlaying(true); startedRef.current = true; })
-      .catch(() => {
-        audio.muted = true;
-        audio.play()
-          .then(() => { setPlaying(true); startedRef.current = true; })
-          .catch(() => setMusicBlocked(true));
-      });
+      .catch(tryMuted);
+    audio.addEventListener("canplay", tryMuted, { once: true });
+    const timer = window.setTimeout(tryMuted, 900);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // 任意首次交互都尝试起播
