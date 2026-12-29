@@ -256,3 +256,33 @@ button{font:inherit}
   display:grid;place-items:center;padding:0;box-shadow:0 3px 10px #000a}
 .rail nav button:active:not(:disabled){transform:scale(.93)}
 .rail nav button:disabled{opacity:.3}
+
+
+/* ============ 页眉团徽 ============ */
+.header-org{display:inline-flex;align-items:center;gap:1.4cqw;min-width:0}
+.header-org>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.header-logo{width:4.6cqw;height:4.6cqw;min-width:16px;min-height:16px;flex:0 0 auto;
+  filter:drop-shadow(0 0 6px #f0cd8a55)}
+
+/* ============ 左侧翻页栏 v4：全不透明、页码单行、剩余两行 ============ */
+.rail{left:1.6cqw;gap:1.3cqw;padding:1.5cqw 1.5cqw;border-radius:99px;
+  background:#1c0709;                      /* 完全不透明，不再毛玻璃 */
+  border:1px solid #b58b52;
+  box-shadow:0 12px 30px #000b,0 0 0 1px #00000055 inset;
+  backdrop-filter:none}
+.rail .page-count{display:flex;align-items:baseline;gap:.35cqw;
+  font:600 3cqw/1 "Georgia",serif;color:#fdf1d6;letter-spacing:.02em;white-space:nowrap}
+.rail .page-count i{font-style:normal;font-size:2.3cqw;color:#d0b184}
+.rail .page-remaining{gap:.3cqw}
+.rail .page-remaining small{font-size:1.85cqw;color:#d8bd93;letter-spacing:.08em}
+.rail .page-remaining b{font:600 2.7cqw/1.05 "Georgia",serif;color:#fdf1d6;white-space:nowrap}
+.rail .progress-track{width:3px;height:14cqw;background:#59402f}
+.rail .progress-track span{left:-.5px;width:4px}
+.rail nav button{width:7cqw;height:7cqw;min-width:28px;min-height:28px;background:#45161a;color:#f7e2b5}
+
+/* 手机端页眉空间紧张：隐藏英文副标，保证校名完整显示 */
+@media(max-width:430px){
+  .header-right>span{display:none}
+  .gallery-header{padding:2.8cqw 4cqw 0}
+  .header-org{font-size:2.6cqw}
+}

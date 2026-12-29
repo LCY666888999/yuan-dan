@@ -95,7 +95,9 @@ export function Gallery() {
     if (!scroller) return;
     const onScroll = () => {
       const height = scroller.clientHeight || 1;
-      const index = Math.max(0, Math.min(totalPages - 1, Math.round(scroller.scrollTop / height)));
+      const offset = scroller.scrollTop / height;
+      const index = Math.max(0, Math.min(totalPages - 1, Math.round(offset)));
+      if (Math.abs(offset - index) > 0.18) return;   // 未对齐（还在滑/回弹）先不换页，防止停下重播动画
       if (index !== pageRef.current) {
         burst(index > pageRef.current ? 1 : -1);
         pageRef.current = index;
@@ -214,7 +216,11 @@ export function Gallery() {
       </div>
 
       <header className="gallery-header">
-        <span className="header-org">烟台工程职业技术学院 · 大学生艺术团</span>
+        <span className="header-org">
+          <span>烟台工程职业技术学院</span>
+          <img className="header-logo" src={`${base}logo.png`} alt="大学生艺术团团徽" width={26} height={26} />
+          <span>大学生艺术团</span>
+        </span>
         <span className="header-right">
           <span>2027 · NEW YEAR GALA</span>
           <button
@@ -310,14 +316,14 @@ export function Gallery() {
           <button aria-label="上一页" disabled={page === 0} onClick={previous}>↑</button>
         </nav>
         <span className="rail-stack">
-          <span className="page-count">{String(page + 1).padStart(2, "0")}<i>/20</i></span>
+          <span className="page-count">{String(page + 1).padStart(2, "0")}<i> / {totalPages}</i></span>
           <span className="progress-track" aria-hidden="true">
             <span style={{ height: `${((page + 1) / totalPages) * 100}%` }} />
           </span>
           <span className="page-remaining">
             {page === totalPages - 1
               ? <em>已抵达终点</em>
-              : <><small>距尾</small><b>{totalPages - page - 1}</b><small>页</small></>}
+              : <><small>距尾</small><b>{totalPages - page - 1} 页</b></>}
           </span>
         </span>
         <nav aria-label="画廊翻页">
