@@ -399,3 +399,16 @@ button{font:inherit}
 .nav-buttons button::before{inset:6px;border:1px solid rgba(255,255,255,.18);
   background:rgba(255,255,255,.09);box-shadow:none}
 .nav-buttons button:active:not(:disabled)::before{background:rgba(255,255,255,.18)}
+
+/* 自动播放被浏览器拦截时的“轻触屏幕”提示 */
+.tap-hint{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);z-index:10;pointer-events:none;white-space:nowrap;
+  padding:8px 16px;border-radius:999px;
+  background:rgba(20,10,12,.55);border:1px solid rgba(255,255,255,.18);
+  color:#f6ecda;font-size:13px;letter-spacing:.08em;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  text-shadow:0 1px 2px rgba(0,0,0,.5);
+  animation:tap-hint-in .5s ease both}
+@keyframes tap-hint-in{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes tap-hint-pulse{0%,100%{opacity:.82}50%{opacity:1}}
+.tap-hint{animation:tap-hint-in .5s ease both,tap-hint-pulse 2.2s ease-in-out .5s infinite}

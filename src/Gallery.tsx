@@ -33,6 +33,7 @@ export function Gallery() {
   const [page, setPage] = useState(0);
   const [artFailed, setArtFailed] = useState<Record<number, boolean>>({});
   const [playing, setPlaying] = useState(false);
+  const [tapHint, setTapHint] = useState(false);
   const [musicBlocked, setMusicBlocked] = useState(false);
   const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; dx: number; dy: number; size: number; delay: number; dur: number }>>([]);
   const particleId = useRef(0);
@@ -171,13 +172,24 @@ export function Gallery() {
     };
   }, []);
 
+  // 浏览器拦了带声自动播放时，给出“轻触屏幕”提示（一有声音即隐藏）
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const a = audioRef.current;
+      if (a && a.paused) setTapHint(true);
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
+  useEffect(() => { if (playing) setTapHint(false); }, [playing]);
+
   // 任意首次交互都尝试起播
   useEffect(() => {
     const start = () => {
       const audio = audioRef.current;
       if (!audio) return;
+      stoppedRef.current = false;   // 用户主动点/滑/触，允许重新起播（切屏停过也能恢复）
       if (audio.muted) { audio.muted = false; if (audio.paused) audio.play().catch(() => undefined); setPlaying(true); return; }
-      if (!startedRef.current) ensurePlaying();
+      if (!startedRef.current || audio.paused) ensurePlaying();
     };
     const events: (keyof WindowEventMap)[] = ["pointerdown", "keydown", "touchstart", "touchend", "click", "scroll"];
     events.forEach(name => window.addEventListener(name, start, { passive: true }));
@@ -331,6 +343,10 @@ export function Gallery() {
           </article>
         </section>
       </div>
+
+      {tapHint && !playing && (
+        <div className="tap-hint" aria-hidden="true">轻触屏幕 · 播放音乐</div>
+      )}
 
       <footer className="nav-glass" data-page={page + 1} data-total={totalPages} aria-label="画廊页码导航">
         <span className="nav-page">{String(page + 1).padStart(2, "0")}<i> / {totalPages}</i></span>
