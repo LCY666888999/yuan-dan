@@ -305,7 +305,7 @@ export function Gallery() {
         </section>
       </div>
 
-      <footer className="rail">
+      <footer className="rail" data-page={page + 1} data-total={totalPages}>
         <nav aria-label="画廊翻页">
           <button aria-label="上一页" disabled={page === 0} onClick={previous}>↑</button>
         </nav>
