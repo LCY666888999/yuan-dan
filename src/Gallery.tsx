@@ -53,9 +53,9 @@ export function Gallery() {
   const previous = () => setPage(value => Math.max(0, value - 1));
   const next = () => setPage(value => Math.min(totalPages - 1, value + 1));
 
-  // 节目名越长字号越小，避免在窄列里被折行（如《歌曲串烧》断成"歌曲串 / 烧》"）
-  const titleMax = item ? Math.min(70, Math.round(390 / Math.max(item.title.length, 4) / 1.04)) : 70;
-  const titleFontSize = `clamp(${Math.max(22, Math.round(titleMax * 0.62))}px, ${(titleMax / 14.4).toFixed(2)}vw, ${titleMax}px)`;
+  // 节目名越长字号越小，避免在手机竖幅里被折行（如《歌曲串烧》断成"歌曲串 / 烧》"）
+  const titleCqw = item ? Math.min(14, 88 / Math.max(item.title.length, 4) / 1.05) : 14;
+  const titleFontSize = `${titleCqw.toFixed(2)}cqw`;
 
   return (
     <main className="gallery">
