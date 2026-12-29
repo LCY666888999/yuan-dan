@@ -40,12 +40,14 @@ export function Gallery() {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const dragStart = useRef<{ x: number; y: number; t: number } | null>(null);
   const startedRef = useRef(false);
+  const stoppedRef = useRef(false);
   const pageRef = useRef(0);
   const targetRef = useRef(0);
 
   const ensurePlaying = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || !audio.paused) return;
+    if (stoppedRef.current) return;   // 切屏停过之后，靠用户点 ♪ 才重新起播
     audio.volume = 0.72;
     audio.play()
       .then(() => { setPlaying(true); setMusicBlocked(false); startedRef.current = true; })
@@ -56,6 +58,7 @@ export function Gallery() {
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
+      stoppedRef.current = false;
       audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
     } else {
       audio.pause();
@@ -145,6 +148,27 @@ export function Gallery() {
     audio.addEventListener("canplay", tryMuted, { once: true });
     const timer = window.setTimeout(tryMuted, 900);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  // 切屏（切到别的 App / 锁屏 / 换标签页 / 离开页面）立刻停音乐，回来不自动续播
+  useEffect(() => {
+    const stop = () => {
+      const audio = audioRef.current;
+      stoppedRef.current = true;
+      if (!audio) { setPlaying(false); return; }
+      audio.pause();
+      audio.currentTime = 0;
+      setPlaying(false);
+    };
+    const onVisibility = () => { if (document.hidden) stop(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", stop);
+    window.addEventListener("beforeunload", stop);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", stop);
+      window.removeEventListener("beforeunload", stop);
+    };
   }, []);
 
   // 任意首次交互都尝试起播
