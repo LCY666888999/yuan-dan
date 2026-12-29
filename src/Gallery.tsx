@@ -198,8 +198,8 @@ export function Gallery() {
               aria-label={`第 ${pageNo} 个节目`}
             >
               <article className="program-page">
-                <div className="program-index">{String(pageNo).padStart(2, "0")} <span>/ 18</span></div>
-                <div className="program-copy">
+                <div className={`program-index${artFailed[index] ? "" : " sr-only"}`}>{String(pageNo).padStart(2, "0")} <span>/ 18</span></div>
+                <div className={`program-copy${artFailed[index] ? "" : " sr-only"}`}>
                   <p className="program-type">{item.type}</p>
                   <h2 style={{ fontSize: `${titleCqw.toFixed(2)}cqw` }}>{item.title}</h2>
                   <div className="unit-label">演 出 单 位</div>
@@ -242,16 +242,16 @@ export function Gallery() {
         </section>
       </div>
 
-      <footer className="gallery-footer">
-        <div className="progress-track"><span style={{ width: `${((page + 1) / totalPages) * 100}%` }} /></div>
-        <div className="footer-row">
-          <span className="page-remaining">{page === totalPages - 1 ? "已抵达终点" : `距离结尾还有 ${totalPages - page - 1} 页`}</span>
-          <span className="page-count">{String(page + 1).padStart(2, "0")} / {totalPages}</span>
-          <nav aria-label="画廊翻页">
-            <button aria-label="上一页" disabled={page === 0} onClick={previous}>←</button>
-            <button aria-label="下一页" disabled={page === totalPages - 1} onClick={next}>→</button>
-          </nav>
+      <footer className="rail">
+        <span className="page-count">{String(page + 1).padStart(2, "0")} / {totalPages}</span>
+        <div className="progress-track" aria-hidden="true">
+          <span style={{ height: `${((page + 1) / totalPages) * 100}%` }} />
         </div>
+        <span className="page-remaining">{page === totalPages - 1 ? "已抵达终点" : `距尾 ${totalPages - page - 1} 页`}</span>
+        <nav aria-label="画廊翻页">
+          <button aria-label="上一页" disabled={page === 0} onClick={previous}>↑</button>
+          <button aria-label="下一页" disabled={page === totalPages - 1} onClick={next}>↓</button>
+        </nav>
       </footer>
     </main>
   );
