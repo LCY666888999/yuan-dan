@@ -27,6 +27,29 @@ button{font:inherit}
 @media(max-width:380px){.header-right>span{display:none}}
 .gallery-header{display:flex;justify-content:space-between;gap:8px;align-items:center;
   font:2.4cqw/1.45 Arial,sans-serif;letter-spacing:.16em;color:#c9b58c;flex:0 0 auto}
+.scroller{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  scroll-snap-type:y mandatory;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none}
+.scroller::-webkit-scrollbar{display:none}
+.sheet{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;padding:0}
+
+/* ==== 翻页特效：非当前页缩小变淡，当前页内容分段浮起 ==== */
+.sheet{opacity:.18;transform:scale(.972);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.sheet.is-active{opacity:1;transform:none}
+.sheet .program-copy,.sheet .art-image,.sheet .art-placeholder,.sheet .cover-poster,.sheet .finale-page{transition:transform .65s cubic-bezier(.2,.7,.2,1),opacity .5s ease}
+.sheet:not(.is-active) .program-copy{transform:translateY(20px)}
+.sheet:not(.is-active) .art-image,.sheet:not(.is-active) .art-placeholder{transform:scale(.94);opacity:.55}
+.sheet:not(.is-active) .cover-poster{transform:scale(.96);opacity:.6}
+@keyframes rise-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes poster-in{from{opacity:0;transform:scale(.955)}to{opacity:1;transform:none}}
+@keyframes art-in{from{opacity:0;transform:scale(1.05)}to{opacity:1;transform:none}}
+.sheet.is-active .program-index{animation:rise-in .5s both}
+.sheet.is-active .program-type{animation:rise-in .5s .06s both}
+.sheet.is-active .program-copy h2{animation:rise-in .55s .12s both}
+.sheet.is-active .unit-label{animation:rise-in .5s .2s both}
+.sheet.is-active .program-unit{animation:rise-in .5s .24s both}
+.sheet.is-active .program-caption{animation:rise-in .5s .3s both}
+.sheet.is-active .art-image,.sheet.is-active .art-placeholder{animation:art-in .7s .1s both}
+.sheet.is-active .cover-poster{animation:poster-in .85s cubic-bezier(.2,.7,.25,1) both}
 .stage{flex:1 1 auto;min-height:0;display:grid;place-items:center;padding:2cqw 0}
 
 /* 封面：整幅海报，不叠文字，不裁切 */

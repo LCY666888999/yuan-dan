@@ -33,13 +33,14 @@ export function Gallery() {
   const [page, setPage] = useState(0);
   const [artFailed, setArtFailed] = useState<Record<number, boolean>>({});
   const [playing, setPlaying] = useState(false);
-  const audioRef = useRef<HTMLAudioElement>(null);
   const [musicBlocked, setMusicBlocked] = useState(false);
-  const startedRef = useRef(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const dragStart = useRef<{ x: number; y: number; t: number } | null>(null);
-  const item = programs[page - 1];
+  const startedRef = useRef(false);
+  const pageRef = useRef(0);
+  const targetRef = useRef(0);
 
-  /** 首次用户手势后再尝试播放，规避浏览器自动播放限制 */
   const ensurePlaying = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || !audio.paused) return;
@@ -60,43 +61,64 @@ export function Gallery() {
     }
   };
 
+  /** 纵向滚动到指定页（scroll-snap 负责对齐） */
+  const goTo = useCallback((index: number) => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const target = Math.max(0, Math.min(totalPages - 1, index));
+    targetRef.current = target;
+    scroller.scrollTo({ top: target * scroller.clientHeight, behavior: "smooth" });
+  }, []);
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const onScroll = () => {
+      const height = scroller.clientHeight || 1;
+      const index = Math.max(0, Math.min(totalPages - 1, Math.round(scroller.scrollTop / height)));
+      if (index !== pageRef.current) {
+        pageRef.current = index;
+        targetRef.current = index;
+        setPage(index);
+      }
+    };
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => scroller.removeEventListener("scroll", onScroll);
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(event.key)) {
         event.preventDefault();
-        setPage(value => Math.min(totalPages - 1, value + 1));
+        goTo(targetRef.current + 1);
         ensurePlaying();
       }
       if (["ArrowUp", "ArrowLeft", "PageUp"].includes(event.key)) {
         event.preventDefault();
-        setPage(value => Math.max(0, value - 1));
+        goTo(targetRef.current - 1);
       }
-      if (event.key === "Home") setPage(0);
-      if (event.key === "End") setPage(totalPages - 1);
+      if (event.key === "Home") goTo(0);
+      if (event.key === "End") goTo(totalPages - 1);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [ensurePlaying]);
+  }, [goTo, ensurePlaying]);
 
-  // 任意首次交互都尝试起播，覆盖「没点封面直接滑动」的情况
+  // 任意首次交互都尝试起播
   useEffect(() => {
     const start = () => { if (!startedRef.current) ensurePlaying(); };
     const events: (keyof WindowEventMap)[] = ["pointerdown", "keydown", "touchstart"];
     events.forEach(name => window.addEventListener(name, start, { passive: true }));
-    // 微信内置浏览器：桥接就绪后再试一次
     const wx = (window as unknown as { WeixinJSBridge?: { invoke: (n: string, a: object, cb: () => void) => void } }).WeixinJSBridge;
     if (wx) wx.invoke("getNetworkType", {}, () => ensurePlaying());
     else document.addEventListener("WeixinJSBridgeReady", ensurePlaying, { once: true });
     return () => events.forEach(name => window.removeEventListener(name, start));
   }, [ensurePlaying]);
 
-  const previous = () => setPage(value => Math.max(0, value - 1));
-  const next = () => {
-    setPage(value => Math.min(totalPages - 1, value + 1));
-    ensurePlaying();
-  };
+  const previous = () => goTo(targetRef.current - 1);
+  const next = () => { goTo(targetRef.current + 1); ensurePlaying(); };
 
-  /** 滑动翻页：手机触摸与桌面拖拽共用一套指针逻辑（window 级监听，拖出元素也能收到） */
+  /** 横向滑动/拖拽也翻页（纵向滚动交给原生） */
   useEffect(() => {
     const onDown = (event: PointerEvent) => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -108,10 +130,10 @@ export function Gallery() {
       if (!start) return;
       const dx = event.clientX - start.x;
       const dy = event.clientY - start.y;
-      if (Math.abs(dx) < 45 || Date.now() - start.t > 900) return;
-      if (Math.abs(dx) < Math.abs(dy) * 1.2) return;
-      if (dx < 0) setPage(value => Math.min(totalPages - 1, value + 1));
-      else setPage(value => Math.max(0, value - 1));
+      if (Math.abs(dx) < 55 || Date.now() - start.t > 900) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      if (dx < 0) goTo(targetRef.current + 1);
+      else goTo(targetRef.current - 1);
     };
     const onCancel = () => { dragStart.current = null; };
     window.addEventListener("pointerdown", onDown);
@@ -122,11 +144,7 @@ export function Gallery() {
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onCancel);
     };
-  }, []);
-
-  // 节目名越长字号越小，避免在手机竖幅里被折行
-  const titleCqw = item ? Math.min(14, 88 / Math.max(item.title.length, 4) / 1.05) : 14;
-  const titleFontSize = `${titleCqw.toFixed(2)}cqw`;
+  }, [goTo]);
 
   return (
     <main className="gallery">
@@ -149,9 +167,9 @@ export function Gallery() {
         {!playing && <span className="music-hint" aria-hidden="true">点 ♪ 开音乐</span>}
       </header>
 
-      <section className="stage" aria-live="polite">
-        {page === 0 ? (
-          <article className="cover-page" key="cover">
+      <div className="scroller" ref={scrollerRef}>
+        <section className={`sheet${page === 0 ? " is-active" : ""}`} aria-label="封面">
+          <article className="cover-page">
             <button
               type="button"
               className="cover-poster-button"
@@ -166,10 +184,51 @@ export function Gallery() {
                 height={1536}
               />
             </button>
-            <p className="cover-tip">🔊 点任意处开启音乐 · 左右滑动翻页</p>
+            <p className="cover-tip">🔊 点任意处开启音乐 · 向下滑动看节目</p>
           </article>
-        ) : page === totalPages - 1 ? (
-          <article className="finale-page" key="finale">
+        </section>
+
+        {programs.map((item, index) => {
+          const pageNo = index + 1;
+          const titleCqw = Math.min(14, 88 / Math.max(item.title.length, 4) / 1.05);
+          return (
+            <section
+              key={item.title}
+              className={`sheet${page === pageNo ? " is-active" : ""}`}
+              aria-label={`第 ${pageNo} 个节目`}
+            >
+              <article className="program-page">
+                <div className="program-index">{String(pageNo).padStart(2, "0")} <span>/ 18</span></div>
+                <div className="program-copy">
+                  <p className="program-type">{item.type}</p>
+                  <h2 style={{ fontSize: `${titleCqw.toFixed(2)}cqw` }}>{item.title}</h2>
+                  <div className="unit-label">演 出 单 位</div>
+                  <p className="program-unit">{item.unit}</p>
+                  <p className="program-caption">2027 · NEW YEAR CELEBRATION</p>
+                </div>
+                {artFailed[index] ? (
+                  <div className="art-placeholder" aria-label="节目视觉待生成">
+                    <span className="shape shape-one" /><span className="shape shape-two" /><span className="shape shape-three" />
+                    <span className="art-note">原创抽象几何主题视觉</span>
+                  </div>
+                ) : (
+                  <img
+                    className="art-image"
+                    src={artSrc(index)}
+                    alt={`${item.title} 节目主题视觉`}
+                    width={1500}
+                    height={2400}
+                    loading="lazy"
+                    onError={() => setArtFailed(state => ({ ...state, [index]: true }))}
+                  />
+                )}
+              </article>
+            </section>
+          );
+        })}
+
+        <section className={`sheet${page === totalPages - 1 ? " is-active" : ""}`} aria-label="结束页">
+          <article className="finale-page">
             <p className="eyebrow">2027 · NEW YEAR CELEBRATION</p>
             <div className="finale-mark">✦</div>
             <p className="finale-org">大学生艺术团</p>
@@ -178,37 +237,10 @@ export function Gallery() {
             <div className="finale-list"><span>今晚的 18 个节目</span><p>{programs.map((program, index) => <span key={program.title}>{String(index + 1).padStart(2, "0")} {program.title}</span>)}</p></div>
             <p className="finale-school">烟台工程职业技术学院 · 2027 元旦迎新晚会</p>
             <p className="finale-wish">愿新的一年，热爱有回响，奔赴皆有光。</p>
-            <button className="primary-action" onClick={() => setPage(0)}>回到开场 ↑</button>
+            <button className="primary-action" onClick={() => goTo(0)}>回到开场 ↑</button>
           </article>
-        ) : item ? (
-          <article className="program-page" key={`p-${page}`}>
-            <div className="program-index">{String(page).padStart(2, "0")} <span>/ 18</span></div>
-            <div className="program-copy">
-              <p className="program-type">{item.type}</p>
-              <h2 style={{ fontSize: titleFontSize }}>{item.title}</h2>
-              <div className="unit-label">演 出 单 位</div>
-              <p className="program-unit">{item.unit}</p>
-              <p className="program-caption">2027 · NEW YEAR CELEBRATION</p>
-            </div>
-            {artFailed[page - 1] ? (
-              <div className="art-placeholder" aria-label="节目视觉待生成">
-                <span className="shape shape-one" /><span className="shape shape-two" /><span className="shape shape-three" />
-                <span className="art-note">原创抽象几何主题视觉</span>
-              </div>
-            ) : (
-              <img
-                className="art-image"
-                src={artSrc(page - 1)}
-                alt={`${item.title} 节目主题视觉`}
-                width={1600}
-                height={2000}
-                loading="eager"
-                onError={() => setArtFailed(state => ({ ...state, [page - 1]: true }))}
-              />
-            )}
-          </article>
-        ) : null}
-      </section>
+        </section>
+      </div>
 
       <footer className="gallery-footer">
         <div className="progress-track"><span style={{ width: `${((page + 1) / totalPages) * 100}%` }} /></div>
