@@ -133,7 +133,7 @@ export function Gallery() {
       <audio ref={audioRef} src={bgmSrc} loop preload="auto" />
 
       <header className="gallery-header">
-        <span>烟台工程职业技术学院 · 大学生艺术团</span>
+        <span className="header-org">烟台工程职业技术学院 · 大学生艺术团</span>
         <span className="header-right">
           <span>2027 · NEW YEAR GALA</span>
           <button
@@ -146,6 +146,7 @@ export function Gallery() {
             <span className="music-note">♪</span>
           </button>
         </span>
+        {!playing && <span className="music-hint" aria-hidden="true">点 ♪ 开音乐</span>}
       </header>
 
       <section className="stage" aria-live="polite">
