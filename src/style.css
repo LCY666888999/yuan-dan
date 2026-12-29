@@ -380,11 +380,11 @@ button{font:inherit}
 /* ===== 哑光磨砂液态玻璃：去掉镜面反光（顶部亮边、水膜、斜向光泽带、球面高光） ===== */
 .nav-glass{
   /* 更透：填充降到 3-5% 白，模糊降到 7px，让下面的画面能透出来 */
-  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.028) 55%,rgba(255,255,255,.05));
-  -webkit-backdrop-filter:blur(4px) saturate(104%);
-  backdrop-filter:blur(4px) saturate(104%);
-  border:1px solid rgba(255,255,255,.14);
-  box-shadow:0 8px 22px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.07);
+  background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.016) 55%,rgba(255,255,255,.028));
+  -webkit-backdrop-filter:blur(2px) saturate(102%);
+  backdrop-filter:blur(2px) saturate(102%);
+  border:1px solid rgba(255,255,255,.11);
+  box-shadow:0 6px 18px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.05);
 }
 /* 原来两层高光（水膜 ::before、斜向光泽 ::after）全部关掉 */
 .nav-glass::before,.nav-glass::after{content:none;background:none;opacity:0}
