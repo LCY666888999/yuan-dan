@@ -412,3 +412,16 @@ button{font:inherit}
 @keyframes tap-hint-in{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%)}}
 @keyframes tap-hint-pulse{0%,100%{opacity:.82}50%{opacity:1}}
 .tap-hint{animation:tap-hint-in .5s ease both,tap-hint-pulse 2.2s ease-in-out .5s infinite}
+
+/* 首页停留 5 秒后的顶部气泡：滑动查看更多（显示 4.5 秒自动消失） */
+.swipe-tip{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top,0px));
+  transform:translateX(-50%);z-index:11;pointer-events:none;white-space:nowrap;
+  padding:8px 18px;border-radius:999px;
+  background:rgba(24,12,14,.62);border:1px solid rgba(255,255,255,.2);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  color:#f7eddb;font-size:13px;letter-spacing:.1em;
+  text-shadow:0 1px 2px rgba(0,0,0,.5);
+  box-shadow:0 8px 22px rgba(0,0,0,.3);
+  animation:swipe-tip-in .45s cubic-bezier(.2,.7,.2,1) both,swipe-tip-out .5s ease 4s both}
+@keyframes swipe-tip-in{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes swipe-tip-out{from{opacity:1}to{opacity:0;transform:translateX(-50%) translateY(-6px)}}

@@ -34,6 +34,8 @@ export function Gallery() {
   const [artFailed, setArtFailed] = useState<Record<number, boolean>>({});
   const [playing, setPlaying] = useState(false);
   const [tapHint, setTapHint] = useState(false);
+  const [swipeTip, setSwipeTip] = useState(false);
+  const swipeTipShown = useRef(false);
   const [musicBlocked, setMusicBlocked] = useState(false);
   const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; dx: number; dy: number; size: number; delay: number; dur: number }>>([]);
   const particleId = useRef(0);
@@ -219,6 +221,18 @@ export function Gallery() {
   }, []);
   useEffect(() => { if (playing) setTapHint(false); }, [playing]);
 
+  // 首页停留超过 5 秒 → 顶部气泡「滑动查看更多」，显示 4.5 秒后消失（每次访问仅一次）
+  useEffect(() => {
+    if (page !== 0 || swipeTipShown.current) return;
+    let hideTimer = 0;
+    const showTimer = window.setTimeout(() => {
+      swipeTipShown.current = true;
+      setSwipeTip(true);
+      hideTimer = window.setTimeout(() => setSwipeTip(false), 4500);
+    }, 5000);
+    return () => { window.clearTimeout(showTimer); window.clearTimeout(hideTimer); };
+  }, [page]);
+
   // 任意首次交互都尝试起播
   useEffect(() => {
     const start = () => {
@@ -380,6 +394,10 @@ export function Gallery() {
           </article>
         </section>
       </div>
+
+      {swipeTip && page === 0 && (
+        <div className="swipe-tip" role="status">滑动查看更多</div>
+      )}
 
       {tapHint && !playing && (
         <div className="tap-hint" aria-hidden="true">轻触屏幕 · 播放音乐</div>
