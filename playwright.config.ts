@@ -7,6 +7,8 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:4173",
     ...devices["Desktop Chrome"],
+    // 本地无 Chromium 时可用系统 Edge 跑同一套用例：PW_CHANNEL=msedge npm test
+    ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}),
   },
   webServer: {
     command: "npm run preview -- --host 127.0.0.1",
