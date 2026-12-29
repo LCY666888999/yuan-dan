@@ -34,6 +34,8 @@ export function Gallery() {
   const [artFailed, setArtFailed] = useState<Record<number, boolean>>({});
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [musicBlocked, setMusicBlocked] = useState(false);
+  const startedRef = useRef(false);
   const dragStart = useRef<{ x: number; y: number; t: number } | null>(null);
   const item = programs[page - 1];
 
@@ -41,7 +43,10 @@ export function Gallery() {
   const ensurePlaying = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || !audio.paused) return;
-    audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    audio.volume = 0.72;
+    audio.play()
+      .then(() => { setPlaying(true); setMusicBlocked(false); startedRef.current = true; })
+      .catch(() => { setPlaying(false); setMusicBlocked(true); });
   }, []);
 
   const toggleMusic = () => {
@@ -71,6 +76,18 @@ export function Gallery() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
+  }, [ensurePlaying]);
+
+  // 任意首次交互都尝试起播，覆盖「没点封面直接滑动」的情况
+  useEffect(() => {
+    const start = () => { if (!startedRef.current) ensurePlaying(); };
+    const events: (keyof WindowEventMap)[] = ["pointerdown", "keydown", "touchstart"];
+    events.forEach(name => window.addEventListener(name, start, { passive: true }));
+    // 微信内置浏览器：桥接就绪后再试一次
+    const wx = (window as unknown as { WeixinJSBridge?: { invoke: (n: string, a: object, cb: () => void) => void } }).WeixinJSBridge;
+    if (wx) wx.invoke("getNetworkType", {}, () => ensurePlaying());
+    else document.addEventListener("WeixinJSBridgeReady", ensurePlaying, { once: true });
+    return () => events.forEach(name => window.removeEventListener(name, start));
   }, [ensurePlaying]);
 
   const previous = () => setPage(value => Math.max(0, value - 1));
@@ -121,7 +138,7 @@ export function Gallery() {
           <span>2027 · NEW YEAR GALA</span>
           <button
             type="button"
-            className={`music-toggle${playing ? " is-playing" : ""}`}
+            className={`music-toggle${playing ? " is-playing" : ""}${musicBlocked ? " is-blocked" : ""}`}
             onClick={toggleMusic}
             aria-label={playing ? "暂停背景音乐" : "播放背景音乐"}
             aria-pressed={playing}

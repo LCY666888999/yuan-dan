@@ -90,10 +90,12 @@ button{font:inherit}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 /* 右上角音乐按钮：圆圈里旋转的音符，可点击开关 */
-.music-toggle{width:8cqw;height:8cqw;min-width:26px;min-height:26px;border-radius:50%;
+.music-toggle{width:9.6cqw;height:9.6cqw;min-width:34px;min-height:34px;border-radius:50%;
   border:1px solid #b89a60;background:#1a1512cc;color:#e2c88c;display:grid;place-items:center;
   cursor:pointer;padding:0;line-height:1;flex:0 0 auto}
-.music-toggle .music-note{display:block;font-size:4cqw;line-height:1}
+.music-toggle .music-note{display:block;font-size:4.6cqw;line-height:1}
+.music-toggle:not(.is-playing),.music-toggle.is-blocked{box-shadow:0 0 0 0 rgba(226,200,140,.55);animation:music-pulse 2.4s ease-out infinite}
+@keyframes music-pulse{0%{box-shadow:0 0 0 0 rgba(226,200,140,.5)}70%{box-shadow:0 0 0 10px rgba(226,200,140,0)}100%{box-shadow:0 0 0 0 rgba(226,200,140,0)}}
 .music-toggle.is-playing .music-note{animation:note-spin 4.5s linear infinite}
 .music-toggle:active{transform:scale(.94)}
 @keyframes note-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
