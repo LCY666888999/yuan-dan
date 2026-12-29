@@ -15,7 +15,7 @@ test("18 个节目的文字与序号顺序全部正确", async ({ page }) => {
   expect(indexes).toEqual(TITLES.map((_, i) => String(i + 1).padStart(2, "0")));
 });
 
-test("封面是海报原图，点击后进入第 1 个节目并开始滚动画廊", async ({ page }) => {
+test("封面是海报原图，扫码进来即完整显示，下滑进入第 1 个节目", async ({ page }) => {
   await page.goto("/");
   const poster = page.locator("img.cover-poster");
   await expect(poster).toBeVisible();
@@ -26,7 +26,8 @@ test("封面是海报原图，点击后进入第 1 个节目并开始滚动画�
   const ratio = await poster.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight);
   expect(Math.abs(ratio - 1024 / 1536)).toBeLessThan(0.01);
 
-  await page.locator("button.cover-poster-button").click();
+  // 不需要再点一次：直接下滑（滚动）就到第 1 个节目
+  await page.locator(".scroller").evaluate((el: HTMLElement) => el.scrollTo({ top: el.clientHeight }));
   await expect(page.locator(".sheet.is-active .program-copy h2")).toHaveText("《满堂红》");
   await expect(page.locator(".nav-glass")).toHaveAttribute("data-page", "2");
 });

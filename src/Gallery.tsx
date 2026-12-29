@@ -264,12 +264,7 @@ export function Gallery() {
       <div className="scroller" ref={scrollerRef}>
         <section className={`sheet${page === 0 ? " is-active" : ""}`} aria-label="封面">
           <article className="cover-page">
-            <button
-              type="button"
-              className="cover-poster-button"
-              onClick={next}
-              aria-label="进入数字画廊"
-            >
+            <div className="cover-poster-button">
               <img
                 className="cover-poster"
                 src={coverPoster}
@@ -277,8 +272,8 @@ export function Gallery() {
                 width={1024}
                 height={1536}
               />
-            </button>
-            <p className="cover-tip">🔊 点任意处开启音乐 · 向下滑动看节目</p>
+            </div>
+            <p className="cover-tip">向下滑动看节目</p>
           </article>
         </section>
 
