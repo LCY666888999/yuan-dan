@@ -32,6 +32,7 @@ const artSrc = (index: number) => `${base}art/${String(index + 1).padStart(2, "0
 export function Gallery() {
   const [page, setPage] = useState(0);
   const [artFailed, setArtFailed] = useState<Record<number, boolean>>({});
+  const [artLoaded, setArtLoaded] = useState<Record<number, boolean>>({});
   const [playing, setPlaying] = useState(false);
   const [tapHint, setTapHint] = useState(false);
   const [swipeTip, setSwipeTip] = useState(false);
@@ -351,8 +352,8 @@ export function Gallery() {
               aria-label={`第 ${pageNo} 个节目`}
             >
               <article className="program-page">
-                <div className={`program-index${artFailed[index] ? "" : " sr-only"}`}>{String(pageNo).padStart(2, "0")} <span>/ 18</span></div>
-                <div className={`program-copy${artFailed[index] ? "" : " sr-only"}`}>
+                <div className={`program-index${artFailed[index] || !artLoaded[index] ? "" : " sr-only"}`}>{String(pageNo).padStart(2, "0")} <span>/ 18</span></div>
+                <div className={`program-copy${artFailed[index] || !artLoaded[index] ? "" : " sr-only"}`}>
                   <p className="program-type">{item.type}</p>
                   <h2 style={{ fontSize: `${titleCqw.toFixed(2)}cqw` }}>{item.title}</h2>
                   <div className="unit-label">演 出 单 位</div>
@@ -366,12 +367,14 @@ export function Gallery() {
                   </div>
                 ) : (
                   <img
-                    className="art-image"
+                    className={`art-image${artLoaded[index] ? " is-ready" : ""}`}
                     src={artSrc(index)}
                     alt={`${item.title} 节目主题视觉`}
                     width={1500}
                     height={2400}
-                    loading="lazy"
+                    loading={Math.abs(index + 1 - page) <= 1 ? "eager" : "lazy"}
+                    decoding="async"
+                    onLoad={() => setArtLoaded(state => ({ ...state, [index]: true }))}
                     onError={() => setArtFailed(state => ({ ...state, [index]: true }))}
                   />
                 )}
