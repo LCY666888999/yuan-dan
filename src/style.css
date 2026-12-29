@@ -165,3 +165,66 @@ button{font:inherit}
 .rail nav button{width:7.4cqw;height:7.4cqw;min-width:28px;min-height:28px;border:1px solid #a9814f;
   background:#1a151299;color:#f3d9a4;cursor:pointer;border-radius:3px;font-size:3.2cqw;line-height:1;padding:0;background:#1a1512cc}
 .rail nav button:disabled{opacity:.25;cursor:not-allowed}
+
+
+/* ================= 追加：粒子 / 红色衬底 / 封面不裁 / 尾页比例 / 左侧栏重设计 ================= */
+
+/* 金色粒子：随翻页方向喷散 */
+.particle-layer{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.particle{position:absolute;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff3d0,#f0cd8a 45%,#c99454 100%);
+  box-shadow:0 0 10px #e8bb72aa,0 0 22px #b07a3c66;opacity:0;
+  animation:particle-fly linear both}
+@keyframes particle-fly{
+  0%{opacity:0;transform:translate3d(0,0,0) scale(.6)}
+  15%{opacity:.95}
+  100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(.35)}
+}
+
+/* 图片画幅不足处：用绛红衬底，不要黑块 */
+.art-image{background:transparent}
+.program-page{background:radial-gradient(120% 78% at 50% 45%,#a02720 0%,#7a1a18 42%,#5a1216 68%,#3d0c10 100%)}
+
+/* 封面：整幅等比例显示，绝不裁切 */
+.cover-page{padding:9.5cqw 5cqw 3cqw 10.5cqw}
+.cover-poster-button{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.cover-poster{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center}
+.cover-tip{padding-top:1.2cqw}
+
+/* 结尾页：整体收一档，避免贴边与遮挡 */
+.finale-page{padding:2cqw 5cqw 3cqw 11cqw;gap:1.2cqw}
+.finale-page .eyebrow{font-size:2.1cqw;letter-spacing:.22em}
+.finale-mark{font-size:5cqw;margin:.6cqw 0}
+.finale-org{font-size:2.4cqw;letter-spacing:.3em;margin:0}
+.finale-page h1{font-size:8.2cqw;line-height:1.18;margin:.6cqw 0}
+.finale-copy{font-size:2.6cqw;line-height:1.7;margin:1cqw 0 1.2cqw}
+.finale-list{padding:1.4cqw 2cqw;margin:1.2cqw 0}
+.finale-list>span{font-size:2.2cqw;letter-spacing:.2em}
+.finale-list p{font-size:1.9cqw;line-height:1.55;gap:.4cqw 1.2cqw;margin:.6cqw 0 0}
+.finale-school{font-size:2.2cqw;letter-spacing:.16em}
+.finale-wish{font-size:2.3cqw;margin:.8cqw 0 1.2cqw}
+.primary-action{font-size:2.5cqw;padding:1.4cqw 4cqw}
+
+/* 左侧栏重设计：细长玻璃胶囊 + 圆形金边按钮 + 带光晕的进度滑块 */
+.rail{left:1.8cqw;top:50%;transform:translateY(-50%);
+  gap:1.4cqw;padding:1.6cqw 1.2cqw;border-radius:999px;
+  background:linear-gradient(180deg,#1b060aa6,#12040799);
+  border:1px solid #8d6a3f66;backdrop-filter:blur(10px) saturate(1.1);
+  box-shadow:0 10px 30px #0009,inset 0 0 18px #e3ad7914}
+.rail .page-count{writing-mode:vertical-rl;font:600 2.4cqw/1 "Georgia",serif;
+  color:#f0d3a0;letter-spacing:.14em;text-shadow:0 1px 6px #000c;opacity:.95}
+.rail .progress-track{width:2px;height:18cqw;border-radius:999px;
+  background:linear-gradient(180deg,#ffffff14,#ffffff08);position:relative}
+.rail .progress-track span{position:absolute;left:-1px;bottom:0;width:4px;height:0;
+  background:linear-gradient(180deg,#fff0cd,#e3ad79 55%,#b8863f);
+  box-shadow:0 0 10px #f0cd8acc,0 0 20px #b8863f66;border-radius:999px;transition:height .28s ease}
+.rail .page-remaining{writing-mode:vertical-rl;font-size:2.2cqw;letter-spacing:.1em;
+  color:#cbb894;text-shadow:0 1px 4px #000c;white-space:nowrap;line-height:1.4}
+.rail nav{flex-direction:column;gap:1cqw}
+.rail nav button{width:8cqw;height:8cqw;min-width:30px;min-height:30px;border-radius:50%;
+  border:1px solid #b98f574d;background:linear-gradient(180deg,#3a1216cc,#1a0709cc);
+  color:#f0d3a0;font-size:2.8cqw;line-height:1;display:grid;place-items:center;padding:0;
+  box-shadow:0 2px 10px #0008;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.rail nav button:hover:not(:disabled){border-color:#e3ad79;background:linear-gradient(180deg,#5a1c1ecc,#2a0a0ccc)}
+.rail nav button:active:not(:disabled){transform:scale(.92)}
+.rail nav button:disabled{opacity:.28;cursor:not-allowed;box-shadow:none}

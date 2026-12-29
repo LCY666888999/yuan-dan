@@ -21,8 +21,10 @@ test("封面是海报原图，点击后进入第 1 个节目并开始滚动画�
   await expect(poster).toBeVisible();
   const natural = await poster.evaluate((el: HTMLImageElement) => el.naturalWidth);
   expect(natural).toBeGreaterThan(0);
-  const box = await poster.boundingBox();
-  expect(Math.abs(box!.width / box!.height - 1024 / 1536)).toBeLessThan(0.02);
+  const fit = await poster.evaluate((el: HTMLElement) => getComputedStyle(el).objectFit);
+  expect(fit).toBe("contain");
+  const ratio = await poster.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight);
+  expect(Math.abs(ratio - 1024 / 1536)).toBeLessThan(0.01);
 
   await page.locator("button.cover-poster-button").click();
   await expect(page.locator(".sheet.is-active .program-copy h2")).toHaveText("《满堂红》");
@@ -39,6 +41,7 @@ test("翻完全程 20 页，末页为结束页并可返回封面", async ({ page
   await page.goto("/");
   for (let i = 0; i < 19; i++) {
     await page.getByRole("button", { name: "下一页" }).click();
+    await expect(page.locator(".page-count")).toHaveText(`${String(i + 2).padStart(2, "0")} / 20`);
   }
   await expect(page.getByRole("heading", { name: /今夜同心/ })).toBeVisible();
   await expect(page.getByText("已抵达终点")).toBeVisible();

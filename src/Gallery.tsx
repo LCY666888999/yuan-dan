@@ -34,6 +34,8 @@ export function Gallery() {
   const [artFailed, setArtFailed] = useState<Record<number, boolean>>({});
   const [playing, setPlaying] = useState(false);
   const [musicBlocked, setMusicBlocked] = useState(false);
+  const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; dx: number; dy: number; size: number; delay: number; dur: number }>>([]);
+  const particleId = useRef(0);
   const audioRef = useRef<HTMLAudioElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const dragStart = useRef<{ x: number; y: number; t: number } | null>(null);
@@ -61,11 +63,29 @@ export function Gallery() {
     }
   };
 
+  /** 金色粒子：随翻页方向喷散（dir: 1 向下/前进，-1 向上/后退） */
+  const burst = useCallback((dir: 1 | -1) => {
+    const now = Date.now();
+    const batch = Array.from({ length: 16 }, () => ({
+      id: particleId.current++,
+      x: 8 + Math.random() * 84,
+      y: dir > 0 ? 12 + Math.random() * 22 : 66 + Math.random() * 22,
+      dx: (Math.random() - 0.5) * 90,
+      dy: (dir > 0 ? -1 : 1) * (90 + Math.random() * 240),
+      size: 2 + Math.random() * 5,
+      delay: Math.random() * 160,
+      dur: 700 + Math.random() * 600
+    }));
+    setParticles(prev => [...prev.slice(-32), ...batch]);
+    window.setTimeout(() => setParticles(prev => prev.filter(p => p.id >= particleId.current - 16)), 1500 + 260);
+  }, []);
+
   /** 纵向滚动到指定页（scroll-snap 负责对齐） */
   const goTo = useCallback((index: number) => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
     const target = Math.max(0, Math.min(totalPages - 1, index));
+    if (target !== targetRef.current) burst(target > targetRef.current ? 1 : -1);
     targetRef.current = target;
     scroller.scrollTo({ top: target * scroller.clientHeight, behavior: "smooth" });
   }, []);
@@ -77,6 +97,7 @@ export function Gallery() {
       const height = scroller.clientHeight || 1;
       const index = Math.max(0, Math.min(totalPages - 1, Math.round(scroller.scrollTop / height)));
       if (index !== pageRef.current) {
+        burst(index > pageRef.current ? 1 : -1);
         pageRef.current = index;
         targetRef.current = index;
         setPage(index);
@@ -84,7 +105,7 @@ export function Gallery() {
     };
     scroller.addEventListener("scroll", onScroll, { passive: true });
     return () => scroller.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [burst]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -104,9 +125,28 @@ export function Gallery() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [goTo, ensurePlaying]);
 
+  // 进页面即自动播放；浏览器只允许静音自动播放时，先静音起播、首次交互立即开声
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = 0.72;
+    audio.play()
+      .then(() => { setPlaying(true); startedRef.current = true; })
+      .catch(() => {
+        audio.muted = true;
+        audio.play()
+          .then(() => { setPlaying(true); startedRef.current = true; })
+          .catch(() => setMusicBlocked(true));
+      });
+  }, []);
+
   // 任意首次交互都尝试起播
   useEffect(() => {
-    const start = () => { if (!startedRef.current) ensurePlaying(); };
+    const start = () => {
+      const audio = audioRef.current;
+      if (audio && audio.muted) { audio.muted = false; setPlaying(true); return; }
+      if (!startedRef.current) ensurePlaying();
+    };
     const events: (keyof WindowEventMap)[] = ["pointerdown", "keydown", "touchstart"];
     events.forEach(name => window.addEventListener(name, start, { passive: true }));
     const wx = (window as unknown as { WeixinJSBridge?: { invoke: (n: string, a: object, cb: () => void) => void } }).WeixinJSBridge;
@@ -148,7 +188,26 @@ export function Gallery() {
 
   return (
     <main className="gallery">
-      <audio ref={audioRef} src={bgmSrc} loop preload="auto" />
+      <audio ref={audioRef} src={bgmSrc} loop preload="auto" autoPlay />
+
+      <div className="particle-layer" aria-hidden="true">
+        {particles.map(p => (
+          <span
+            key={p.id}
+            className="particle"
+            style={{
+              left: `${p.x}%`,
+              top: `${p.y}%`,
+              width: p.size,
+              height: p.size,
+              animationDelay: `${p.delay}ms`,
+              animationDuration: `${p.dur}ms`,
+              ["--dx" as string]: `${p.dx}px`,
+              ["--dy" as string]: `${p.dy}px`
+            } as React.CSSProperties}
+          />
+        ))}
+      </div>
 
       <header className="gallery-header">
         <span className="header-org">烟台工程职业技术学院 · 大学生艺术团</span>
