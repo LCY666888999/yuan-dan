@@ -25,8 +25,8 @@ button{font:inherit}
 .stage{flex:1 1 auto;min-height:0;display:grid;place-items:center;padding:2cqw 0}
 
 /* 封面：整幅海报，不叠文字，不裁切 */
-.cover-page{width:100%;height:100%;display:flex;justify-content:center;align-items:center;padding:0;margin:0}
-.cover-poster-button{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer;line-height:0;filter:drop-shadow(0 16px 40px #000b)}
+.cover-page{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2cqw;padding:0;margin:0}
+.cover-poster-button{display:flex;align-items:center;justify-content:center;width:100%;flex:1 1 auto;min-height:0;padding:0;border:0;background:none;cursor:pointer;line-height:0;filter:drop-shadow(0 16px 40px #000b)}
 .cover-poster{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}
 .cover-page{height:100%}
 
@@ -110,3 +110,5 @@ button{font:inherit}
 
 /* 距离尾页放左侧 */
 .page-remaining{flex:1;text-align:left}
+
+.cover-tip{margin:0;padding-top:1.6cqw;font-size:2.4cqw;letter-spacing:.14em;color:#c9b58c;text-align:center}

@@ -166,6 +166,7 @@ export function Gallery() {
                 height={1536}
               />
             </button>
+            <p className="cover-tip">🔊 点任意处开启音乐 · 左右滑动翻页</p>
           </article>
         ) : page === totalPages - 1 ? (
           <article className="finale-page" key="finale">
