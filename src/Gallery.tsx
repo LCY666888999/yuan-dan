@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const programs = [
   { unit: "鹰之扬腰鼓社、薪火合唱社", title: "《满堂红》", type: "舞蹈" },
@@ -24,20 +24,43 @@ const programs = [
 const totalPages = 20;
 const base = import.meta.env.BASE_URL;
 const coverPoster = `${base}poster.png`;
+const bgmSrc = `${base}bgm.mp3`;
 
-/** 节目艺术图路径：public/art/01 … 18（.webp 或 .jpg 由 art/manifest 决定） */
+/** 节目艺术图路径：public/art/01 … 18 */
 const artSrc = (index: number) => `${base}art/${String(index + 1).padStart(2, "0")}.webp`;
 
 export function Gallery() {
   const [page, setPage] = useState(0);
   const [artFailed, setArtFailed] = useState<Record<number, boolean>>({});
+  const [playing, setPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const dragStart = useRef<{ x: number; y: number; t: number } | null>(null);
   const item = programs[page - 1];
+
+  /** 首次用户手势后再尝试播放，规避浏览器自动播放限制 */
+  const ensurePlaying = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !audio.paused) return;
+    audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+  }, []);
+
+  const toggleMusic = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    } else {
+      audio.pause();
+      setPlaying(false);
+    }
+  };
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(event.key)) {
         event.preventDefault();
         setPage(value => Math.min(totalPages - 1, value + 1));
+        ensurePlaying();
       }
       if (["ArrowUp", "ArrowLeft", "PageUp"].includes(event.key)) {
         event.preventDefault();
@@ -48,25 +71,69 @@ export function Gallery() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [ensurePlaying]);
 
   const previous = () => setPage(value => Math.max(0, value - 1));
-  const next = () => setPage(value => Math.min(totalPages - 1, value + 1));
+  const next = () => {
+    setPage(value => Math.min(totalPages - 1, value + 1));
+    ensurePlaying();
+  };
 
-  // 节目名越长字号越小，避免在手机竖幅里被折行（如《歌曲串烧》断成"歌曲串 / 烧》"）
+  /** 滑动翻页：手机触摸与桌面拖拽共用一套指针逻辑（window 级监听，拖出元素也能收到） */
+  useEffect(() => {
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      dragStart.current = { x: event.clientX, y: event.clientY, t: Date.now() };
+    };
+    const onUp = (event: PointerEvent) => {
+      const start = dragStart.current;
+      dragStart.current = null;
+      if (!start) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (Math.abs(dx) < 45 || Date.now() - start.t > 900) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      if (dx < 0) setPage(value => Math.min(totalPages - 1, value + 1));
+      else setPage(value => Math.max(0, value - 1));
+    };
+    const onCancel = () => { dragStart.current = null; };
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+    };
+  }, []);
+
+  // 节目名越长字号越小，避免在手机竖幅里被折行
   const titleCqw = item ? Math.min(14, 88 / Math.max(item.title.length, 4) / 1.05) : 14;
   const titleFontSize = `${titleCqw.toFixed(2)}cqw`;
 
   return (
     <main className="gallery">
+      <audio ref={audioRef} src={bgmSrc} loop preload="auto" />
+
       <header className="gallery-header">
         <span>烟台工程职业技术学院 · 大学生艺术团</span>
-        <span>2027 · NEW YEAR GALA</span>
+        <span className="header-right">
+          <span>2027 · NEW YEAR GALA</span>
+          <button
+            type="button"
+            className={`music-toggle${playing ? " is-playing" : ""}`}
+            onClick={toggleMusic}
+            aria-label={playing ? "暂停背景音乐" : "播放背景音乐"}
+            aria-pressed={playing}
+          >
+            <span className="music-note">♪</span>
+          </button>
+        </span>
       </header>
 
       <section className="stage" aria-live="polite">
         {page === 0 ? (
-          <article className="cover-page">
+          <article className="cover-page" key="cover">
             <button
               type="button"
               className="cover-poster-button"
@@ -83,7 +150,7 @@ export function Gallery() {
             </button>
           </article>
         ) : page === totalPages - 1 ? (
-          <article className="finale-page">
+          <article className="finale-page" key="finale">
             <p className="eyebrow">2027 · NEW YEAR CELEBRATION</p>
             <div className="finale-mark">✦</div>
             <p className="finale-org">大学生艺术团</p>
@@ -95,7 +162,7 @@ export function Gallery() {
             <button className="primary-action" onClick={() => setPage(0)}>回到开场 ↑</button>
           </article>
         ) : item ? (
-          <article className="program-page">
+          <article className="program-page" key={`p-${page}`}>
             <div className="program-index">{String(page).padStart(2, "0")} <span>/ 18</span></div>
             <div className="program-copy">
               <p className="program-type">{item.type}</p>
@@ -127,8 +194,8 @@ export function Gallery() {
       <footer className="gallery-footer">
         <div className="progress-track"><span style={{ width: `${((page + 1) / totalPages) * 100}%` }} /></div>
         <div className="footer-row">
-          <span className="page-count">{String(page + 1).padStart(2, "0")} / {totalPages}</span>
           <span className="page-remaining">{page === totalPages - 1 ? "已抵达终点" : `距离结尾还有 ${totalPages - page - 1} 页`}</span>
+          <span className="page-count">{String(page + 1).padStart(2, "0")} / {totalPages}</span>
           <nav aria-label="画廊翻页">
             <button aria-label="上一页" disabled={page === 0} onClick={previous}>←</button>
             <button aria-label="下一页" disabled={page === totalPages - 1} onClick={next}>→</button>

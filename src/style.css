@@ -7,7 +7,7 @@ body{min-width:320px;display:grid;place-items:center;min-height:100svh}
 button{font:inherit}
 
 /* 手机竖版画幅 9:16 —— 桌面上居中显示成手机框 */
-.gallery{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;
+.gallery{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;touch-action:pan-y;
   width:min(430px,100vw,56.25svh);aspect-ratio:9/16;container-type:inline-size;
   padding:3.4cqw 5cqw 2.6cqw;color:#f5e8cb;
   background:radial-gradient(ellipse at 50% 38%,#3b2a27 0%,#211b20 44%,#100f13 100%);
@@ -15,6 +15,7 @@ button{font:inherit}
 .gallery:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.16;pointer-events:none;
   background-image:radial-gradient(#e8d5a7 .55px,transparent .55px);background-size:5px 5px;
   mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+.header-right{display:flex;align-items:center;gap:2.4cqw}
 .gallery-header{display:flex;justify-content:space-between;gap:8px;align-items:center;
   font:2.4cqw/1.45 Arial,sans-serif;letter-spacing:.16em;color:#c9b58c;flex:0 0 auto}
 .stage{flex:1 1 auto;min-height:0;display:grid;place-items:center;padding:2cqw 0}
@@ -86,4 +87,20 @@ button{font:inherit}
   body{display:block}
   .gallery{width:100%;height:100svh;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
 }
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* 右上角音乐按钮：圆圈里旋转的音符，可点击开关 */
+.music-toggle{width:8cqw;height:8cqw;min-width:26px;min-height:26px;border-radius:50%;
+  border:1px solid #b89a60;background:#1a1512cc;color:#e2c88c;display:grid;place-items:center;
+  cursor:pointer;padding:0;line-height:1;flex:0 0 auto}
+.music-toggle .music-note{display:block;font-size:4cqw;line-height:1}
+.music-toggle.is-playing .music-note{animation:note-spin 4.5s linear infinite}
+.music-toggle:active{transform:scale(.94)}
+@keyframes note-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* 翻页过渡：年度报告式的一屏一进 */
+@keyframes page-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.stage>*{animation:page-in .3s ease both}
+
+/* 距离尾页放左侧 */
+.page-remaining{flex:1;text-align:left}
