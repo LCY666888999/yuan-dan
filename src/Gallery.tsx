@@ -98,6 +98,7 @@ export function Gallery() {
       const offset = scroller.scrollTop / height;
       const index = Math.max(0, Math.min(totalPages - 1, Math.round(offset)));
       if (Math.abs(offset - index) > 0.18) return;   // 未对齐（还在滑/回弹）先不换页，防止停下重播动画
+      if (targetRef.current !== pageRef.current && index !== targetRef.current) return; // 程序化滚动途中只认终点页
       if (index !== pageRef.current) {
         burst(index > pageRef.current ? 1 : -1);
         pageRef.current = index;
@@ -311,22 +312,20 @@ export function Gallery() {
         </section>
       </div>
 
-      <footer className="rail" data-page={page + 1} data-total={totalPages}>
-        <nav aria-label="画廊翻页">
-          <button aria-label="上一页" disabled={page === 0} onClick={previous}>↑</button>
-        </nav>
-        <span className="rail-stack">
-          <span className="page-count">{String(page + 1).padStart(2, "0")}<i> / {totalPages}</i></span>
-          <span className="progress-track" aria-hidden="true">
-            <span style={{ height: `${((page + 1) / totalPages) * 100}%` }} />
-          </span>
-          <span className="page-remaining">
-            {page === totalPages - 1
-              ? <em>已抵达终点</em>
-              : <><small>距尾</small><b>{totalPages - page - 1} 页</b></>}
+      <footer className="nav-glass" data-page={page + 1} data-total={totalPages} aria-label="画廊页码导航">
+        <span className="nav-page">{String(page + 1).padStart(2, "0")}<i> / {totalPages}</i></span>
+        <span className="nav-sep" aria-hidden="true" />
+        <span className="nav-progress" aria-hidden="true">
+          <span className="nav-progress-fill" style={{ width: `${((page + 1) / totalPages) * 100}%` }}>
+            <i className="nav-progress-knob" />
           </span>
         </span>
-        <nav aria-label="画廊翻页">
+        <span className="nav-sep" aria-hidden="true" />
+        <span className="nav-remain">
+          {page === totalPages - 1 ? "已抵达终点" : `距尾 ${totalPages - page - 1} 页`}
+        </span>
+        <nav className="nav-buttons" aria-label="画廊翻页">
+          <button aria-label="上一页" disabled={page === 0} onClick={previous}>↑</button>
           <button aria-label="下一页" disabled={page === totalPages - 1} onClick={next}>↓</button>
         </nav>
       </footer>

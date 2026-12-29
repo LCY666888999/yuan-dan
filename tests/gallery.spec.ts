@@ -28,7 +28,7 @@ test("封面是海报原图，点击后进入第 1 个节目并开始滚动画�
 
   await page.locator("button.cover-poster-button").click();
   await expect(page.locator(".sheet.is-active .program-copy h2")).toHaveText("《满堂红》");
-  await expect(page.locator(".rail")).toHaveAttribute("data-page", "2");
+  await expect(page.locator(".nav-glass")).toHaveAttribute("data-page", "2");
 });
 
 test("首尾节目的单位文字正确（顿号、无多余空格）", async ({ page }) => {
@@ -41,13 +41,13 @@ test("翻完全程 20 页，末页为结束页并可返回封面", async ({ page
   await page.goto("/");
   for (let i = 0; i < 19; i++) {
     await page.getByRole("button", { name: "下一页" }).click();
-    await expect(page.locator(".rail")).toHaveAttribute("data-page", String(i + 2));
+    await expect(page.locator(".nav-glass")).toHaveAttribute("data-page", String(i + 2));
   }
   await expect(page.getByRole("heading", { name: /今夜同心/ })).toBeVisible();
   await expect(page.getByText("已抵达终点")).toBeVisible();
 
   await page.getByRole("button", { name: /回到开场/ }).click();
-  await expect(page.locator(".rail")).toHaveAttribute("data-page", "1");
+  await expect(page.locator(".nav-glass")).toHaveAttribute("data-page", "1");
   await expect(page.locator(".sheet.is-active img.cover-poster")).toBeVisible();
 });
 
@@ -57,7 +57,7 @@ test("键盘：Home 回封面，End 到最后一页", async ({ page }) => {
   await page.keyboard.press("End");
   await expect(page.getByText("已抵达终点")).toBeVisible();
   await page.keyboard.press("Home");
-  await expect(page.locator(".rail")).toHaveAttribute("data-page", "1");
+  await expect(page.locator(".nav-glass")).toHaveAttribute("data-page", "1");
 });
 
 test("滚轮下滑能推进页码（垂直滚动生效）", async ({ page }) => {
@@ -65,7 +65,7 @@ test("滚轮下滑能推进页码（垂直滚动生效）", async ({ page }) => 
   const box = await page.locator(".scroller").boundingBox();
   await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
   await page.mouse.wheel(0, 900);
-  await expect(page.locator(".rail")).not.toHaveAttribute("data-page", "1", { timeout: 5000 });
+  await expect(page.locator(".nav-glass")).not.toHaveAttribute("data-page", "1", { timeout: 5000 });
 });
 
 test("18 张节目艺术图真实加载、无破图", async ({ page }) => {
